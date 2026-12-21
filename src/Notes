@@ -1026,3 +1026,23 @@ JPA Repository (Searching part)
     Derived Query Methods: Spring automatically writes queries based on method names (e.g., findByCategory(String category)).
     JPQL: Object-oriented query language built into JPA. Think Class names & Field names.
     Native SQL: Direct database query. Think Table names & Column names.
+    **JPQL** (Java Persistence Query Language) operates as an object-oriented query language.
+
+    While SQL talks directly to your database tables and columns (like `product` and `product_id`), **JPQL talks to your Java classes and fields** (like `Product` and `category`).
+
+    ---
+
+    ### How JPQL Works Under the Hood
+
+    When you write a JPQL query, Spring Boot does not send it straight to H2. Instead, **Hibernate translates your JPQL into actual SQL** automatically behind the scenes.
+
+    | Aspect | JPQL (Java Persistence Query Language) | Native SQL |
+    | --- | --- | --- |
+    | **Target** | Java **Classes** & **Fields** (Objects) | Database **Tables** & **Columns** |
+    | **Example Query** | `SELECT p FROM Product p WHERE p.category = :cat` | `SELECT * FROM product WHERE category = :cat` |
+    | **Database Independence** | **Yes!** If you switch from H2 to MySQL or PostgreSQL later, your JPQL queries will still work without changing a line of code. | **No.** Tied specifically to your database's table and column names. |
+
+    ### Why use JPQL?
+
+    1. **Object-Oriented**: You query your data using the exact same names you use in your Java code (`Product`, `prodId`, `category`), keeping things consistent.
+    2. **Portability**: Because Hibernate handles the translation, you aren't locked into a specific database dialect.
