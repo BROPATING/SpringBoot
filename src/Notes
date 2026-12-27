@@ -1074,6 +1074,27 @@ Spring Security
             Best for streaming (SSE/WebSockets), gateways, or reactive DBs (R2DBC)—not great with blocking JPA.
         For More inofrmation :
             https://dev.to/cristian_voicu_79d8daf8b9/spring-mvc-vs-webflux-in-2025-which-one-should-you-actually-use-31ho#:~:text=WebFlux%20replaces%20this%20with%20DispatcherHandler%20%2C%20which,will%20not%20automatically%20carry%20over%20to%20WebFlux.
+SPRING SECURITY FILTERS
+    =======================
+    | Category              | Spring Security Filters                                      | What It Does                                      |
+    |-----------------------|--------------------------------------------------------------|---------------------------------------------------|
+    | Headers & CORS / CSRF | HeaderWriterFilter, CsrfFilter, CorsFilter                   | Adds security headers, handles CORS and CSRF.     |
+    | Context & Session     | SecurityContextHolderFilter, SessionManagementFilter         | Manages user security context and session rules.  |
+    | Authentication        | UsernamePasswordAuthenticationFilter,                        | Validates credentials and tokens.                 |
+    |                       | BasicAuthenticationFilter, BearerTokenAuthenticationFilter   |                                                   |
+    | Exception Translation | ExceptionTranslationFilter                                   | Handles security errors (401, 403, redirects).    |
+    | Authorization         | AuthorizationFilter / FilterSecurityInterceptor (Legacy)     | Checks user roles and permissions.                |
+
+    QUICK REVISION
+    ==============
+    | Concept               | Meaning                                      |
+    |-----------------------|----------------------------------------------|
+    | Authentication        | Who are you?                                 |
+    | Authorization         | What can you access?                         |
+    | SecurityContext       | Holds current authentication details.        |
+    | Session Management    | Manages session-related security rules.      |
+    | CSRF Protection       | Prevents unauthorized authenticated actions. |
+    | Exception Translation | Handles security exceptions.                 |
 
 JS/TS Comparision
     TYPESCRIPT vs JAVA: ASYNCHRONOUS PROGRAMMING
@@ -1114,5 +1135,172 @@ JS/TS Comparision
         Chain + transform: thenApply
         Chain + consume: thenAccept
         Chain + ignore result: thenRun
+    Optional for java:
+        name?: String ---> overloaded methods (best) or Optional<String> / @Nullable
 
+STATEFUL vs STATELESS
+=====================
+    STATEFUL
+    -----------
+    Definition:
+    The server remembers the client's information
+    between multiple requests.
 
+    How It Works:
+    1. User logs in.
+    2. Server creates and stores a session.
+    3. Client receives a session ID.
+    4. Client sends the session ID with each request.
+    5. Server identifies the user using the session.
+
+    Example: Session-Based Authentication (HttpSession)
+
+    Spring Security:
+    SessionCreationPolicy.IF_REQUIRED
+
+    Use Cases:
+    - Traditional web applications
+    - Session-based authentication
+
+    STATELESS
+    ------------
+    Definition:
+    The server does not store client session information.
+    Each request contains the information needed
+    to process it independently.
+
+    How It Works:
+    1. User logs in.
+    2. Server generates a JWT token.
+    3. Client stores the token.
+    4. Client sends the token with each request.
+    5. Server validates the token.
+
+    Example: JWT-Based Authentication
+
+    Spring Security:
+    SessionCreationPolicy.STATELESS
+
+    Use Cases:
+    - REST APIs
+    - Microservices
+    - Mobile application backends
+
+    KEY DIFFERENCES
+    ------------------
+    Stateful:
+    - Server maintains client session state.
+    - Uses Session ID + Cookie.
+    - May require shared session storage for scaling.
+    - Logout can invalidate the server session.
+
+    Stateless:
+    - No server-side client session required.
+    - Commonly uses JWT Bearer Tokens.
+    - Generally easier to scale horizontally.
+    - Token logout may require revocation mechanisms.
+
+CSRF Token
+    Full form: Cross Site Request Forgery
+    CSRF is an attack where a malicious website tricks your browser into sending an unwanted request to another website where you're already logged in.
+
+    Simple Meaning:
+    Someone tricks your browser into performing an action without your permission.
+
+    REAL-LIFE EXAMPLE: BANKING WEBSITE
+    -------------------------------------
+    1. You log in to your banking website (mybank.com).
+    2. Your browser stores a session cookie.
+    3. Without logging out, you visit a malicious website.
+    4. The malicious website tricks your browser into
+       sending a money-transfer request to mybank.com.
+    5. If the browser includes your session cookie
+       and the bank has no effective CSRF protection,
+       the bank might accept the request.
+
+    1. COOKIE-BASED AUTHENTICATION
+    -----------------------------
+    When you log in:
+        - Spring Boot authenticates you.
+        - Your browser receives a session cookie.
+        - The browser automatically sends that cookie with eligible requests.
+    Problem:
+        A malicious website might trick your browser into sending an unwanted authenticated request.
+        That's why we need CSRF protection.
+    2. JWT HEADER-BASED AUTHENTICATION
+    ---------------------------------
+    When you log in:
+        - Spring Boot returns a JWT.
+        - React stores or manages the JWT.
+        - React explicitly adds it to the Authorization header.
+    Example:
+        GET /api/v1/orders
+        Authorization: Bearer eyJhbGciOi...
+    A malicious website cannot normally force your browser to attach this manually managed JWT to its requests.
+    Therefore, CSRF protection is generally unnecessary for an API authenticated exclusively using bearer tokens in headers.
+    3. KEY DIFFERENCES
+    ------------------
+    | Feature                    | Cookie-Based App       | JWT Header-Based API |
+    |----------------------------|------------------------|----------------------|
+    | Authentication             | Session cookie         | Bearer JWT           |
+    | Sent automatically?        | Yes, when eligible     | No, added explicitly |
+    | CSRF protection            | Enable                 | Usually unnecessary  |
+    | HTTP session               | Commonly used          | Not required         |
+    | Spring Security setting    | CSRF enabled           | CSRF disabled        |
+    | Typical frontend           | React + cookie login   | React + JWT header   |
+    Practically:
+        SPRING SECURITY CSRF TESTING WITH POSTMAN
+        ========================================
+        1. Create Student class:
+           - int id
+           - String name
+           - int order
+        2. Create StudentController with GET mapping.
+        3. Send POST request using Postman.
+        4. With Spring Security enabled:
+           - Missing CSRF token → Usually 403
+           - Missing authentication → May get 401 or redirect
+        5. Disable Spring Security for comparison:
+           - POST without @PostMapping → 405
+        6. Add @PostMapping to StudentController.
+        7. Enable CSRF protection.
+        8. Get CSRF token from Spring Security.
+        9. In Postman:
+           - Keep the corresponding cookies.
+           - Add X-XSRF-TOKEN header.
+           - Provide Student JSON body.
+           - Authenticate if required.
+        10. Send POST request.
+        11. Valid CSRF + Required Authentication
+            + Correct POST Mapping
+            → Request succeeds.
+
+    Custom Configuration
+        If run so we are bypassing the security directly no login.
+            @Bean
+            SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                return http
+                    .build();
+            }
+
+        Adding the Security Configuration
+        @Bean
+        SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+            return http
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                    .anyRequest().authenticated()
+                )
+                .build();
+        }
+        .build() ---> Builds the final SecurityFilterChain using those configurations.
+
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+            http.csrf(customizer -> customizer.disable());  // Since Using the JWT we have authorization
+            http.authorizeHttpRequests(request -> request.anyRequest().authenticated());
+            // http.formLogin(Customizer.withDefaults());
+            http.httpBasic(Customizer.withDefaults());
+            http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+            return http.build();
+        }

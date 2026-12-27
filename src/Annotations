@@ -99,6 +99,9 @@ Status Codes:
     GenerationType.AUTO (Default)
     GenerationType.TABLE ---> It creates a special database table strictly to keep track of the latest IDs.
 
+@Configuration ---> Tells Spring this class contains configuration and bean definitions.
+@EnableWebSecurity ---> Enables Spring Security's web security configuration support.
+
 Here are the most common commit types to include in your notes:
 | Prefix | What it means | Example |
 | --- | --- | --- |
