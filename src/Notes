@@ -1046,3 +1046,73 @@ JPA Repository (Searching part)
 
     1. **Object-Oriented**: You query your data using the exact same names you use in your Java code (`Product`, `prodId`, `category`), keeping things consistent.
     2. **Portability**: Because Hibernate handles the translation, you aren't locked into a specific database dialect.
+
+Spring Security
+    OWASP - https://top10.owasp.org/2025/
+    OWASP (Open Worldwide Application Security Project)
+    What it is: A free, non-profit global community focused on making web and mobile apps more secure. Think of it as the "safety rulebook" for software developers.
+    Why it matters: Hackers constantly look for common mistakes in code. OWASP studies real-world attacks, publishes free guides, and teaches developers how to block them.
+    OWASP Top 10: Their most famous resource—a regularly updated list of the 10 most dangerous security risks in web applications (like Broken Access Control, SQL Injection, and Cross-Site Scripting).
+
+    Implemtation
+        Dependencies
+            Spring Web
+            Spring Boot DevTools
+            Spring Secutiry
+        Now Run the Project then you get the Login Page so now
+            user and password is generated in the console
+        And for the logout in the url you can type localhost/8080/logout
+
+    Custom Login
+        Servlet (Spring MVC) — Blocking / thread-per-request
+            Default in spring-boot-starter-web (usually Tomcat, DispatcherServlet).
+            One thread waits while DB/file I/O finishes; simple code & debugging.
+            Best with Spring Data JPA / JDBC (like SpringBootEcomV1).
+        Reactive (Spring WebFlux) — Non-blocking / event-loop
+            Uses spring-boot-starter-webflux (usually Netty, DispatcherHandler).
+            Small thread pool handles many requests; returns Mono (0–1 item) and Flux (0–N stream).
+            Best for streaming (SSE/WebSockets), gateways, or reactive DBs (R2DBC)—not great with blocking JPA.
+        For More inofrmation :
+            https://dev.to/cristian_voicu_79d8daf8b9/spring-mvc-vs-webflux-in-2025-which-one-should-you-actually-use-31ho#:~:text=WebFlux%20replaces%20this%20with%20DispatcherHandler%20%2C%20which,will%20not%20automatically%20carry%20over%20to%20WebFlux.
+
+JS/TS Comparision
+    TYPESCRIPT vs JAVA: ASYNCHRONOUS PROGRAMMING
+    ==========================================
+    1. Promise<T>
+       Java Equivalent: CompletableFuture<T>
+       When to Use: Represents a future result and supports chaining callbacks.
+    2. await fn()
+       Java Equivalent: .join() or blocking call on a virtual thread
+       When to Use: Waits for a result.
+       Note: Prefer composing futures before blocking.
+    3. Promise.all([a, b])
+       Java Equivalent: CompletableFuture.allOf(a, b)
+       When to Use: Runs independent tasks concurrently and waits for all to complete.
+    4. Fire-and-Forget Background Work
+       Java Equivalent: Spring @Async with @EnableAsync
+       When to Use: Sending emails, audit logging, or post-upload processing outside the main request flow.
+    5. Streams / Observables
+       Java Equivalent: Mono<T> / Flux<T> (Spring WebFlux)
+       When to Use: Reactive, non-blocking data processing when using the reactive stack.
+    ==============
+    Promise<T>       → CompletableFuture<T>
+    await fn()       → .join()
+    Promise.all()    → CompletableFuture.allOf()
+    Background Tasks → @Async + @EnableAsync
+    Streams          → Mono<T> / Flux<T>
+    IMPORTANT POINTS
+    ================
+    1. CompletableFuture handles asynchronous results.
+    2. join() blocks the calling thread, unlike JavaScript's await.
+    3. allOf() waits for multiple futures to complete.
+    4. @Async executes methods asynchronously using an executor.
+    5. Mono<T> emits 0 or 1 item.
+    6. Flux<T> emits 0 to many items.
+    Now in compatible future:
+        Start + return: supplyAsync
+        Start + void: runAsync
+        Chain + transform: thenApply
+        Chain + consume: thenAccept
+        Chain + ignore result: thenRun
+
+
